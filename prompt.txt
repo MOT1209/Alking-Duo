@@ -1,0 +1,746 @@
+MASTER ENGINEERING PROMPT
+
+ALKING DUO — Complete Product Development
+
+Brand: Alking.ai
+Product Name: Alking Duo
+Tagline: Two screens. One workspace.
+Developer: Rashid
+Target Platform: Windows 11 + iPadOS
+Connection: Local Wi-Fi
+iPad Installation: No native application — Safari Web App
+Windows Installation: Required Windows Agent
+Display Modes: Extend + Mirror
+Streaming Quality: Adaptive
+Project Type: Production-Ready Desktop + Web System
+
+---
+
+1. MISSION
+
+Develop Alking Duo, a professional wireless second-screen application that allows users to transform an iPad into an additional display for a Windows 11 computer.
+
+The application must support two independent display modes:
+
+1. EXTEND MODE: Turn the iPad into a genuine independent Windows display.
+2. MIRROR MODE: Stream an existing Windows display to the iPad.
+
+Users must be able to switch between both modes through the iPad web interface or Windows Agent.
+
+The primary objective is to deliver a reliable, low-latency, secure and adaptive wireless display solution.
+
+Do not build a mockup-only application.
+
+Do not claim functionality is implemented unless it has been tested.
+
+2. CORE PRODUCT REQUIREMENTS
+
+A. Extend Mode
+
+This is one of the most important features.
+
+The iPad must appear in Windows 11 as an actual additional display.
+
+Requirements:
+
+- Create and manage a virtual display.
+- Integrate a Windows Indirect Display Driver using Microsoft IddCx.
+- Support Windows Display Settings.
+- Support independent desktop space.
+- Allow users to drag windows between displays.
+- Support landscape and portrait orientations.
+- Support configurable resolutions.
+- Support display connection and disconnection.
+- Handle iPad browser refresh and reconnect.
+- Restore display configuration safely.
+- Avoid leaving ghost displays after disconnection.
+
+Important:
+
+A browser-based video stream is NOT a real extended display.
+
+Use an actual Windows virtual display driver.
+
+Investigate the official Microsoft IddCx documentation and samples before implementing the driver.
+
+Driver signing, installation, administrator privileges and Windows compatibility must be handled correctly.
+
+Do not use test-signing as a production solution.
+
+B. Mirror Mode
+
+Mirror Mode must display an existing Windows monitor on the iPad.
+
+Requirements:
+
+- Capture the selected Windows display.
+- Use Windows Graphics Capture.
+- Support H.264 video encoding.
+- Use hardware encoding when available.
+- Use software encoding as a fallback.
+- Stream using WebRTC.
+- Maintain synchronization.
+- Support dynamic resolution.
+- Support reconnecting without restarting Windows Agent.
+
+The user must be able to select which Windows monitor to mirror.
+
+3. TECHNICAL ARCHITECTURE
+
+Use a modular architecture.
+
+Windows Agent
+
+Recommended technology:
+
+- C#
+- .NET 10
+- WPF or WinUI 3
+- Windows Graphics Capture
+- Media Foundation
+- WebRTC
+- Windows APIs
+- IddCx for virtual display integration
+
+Responsibilities:
+
+1. Device discovery.
+2. Authentication and pairing.
+3. Display management.
+4. Screen capture.
+5. Video encoding.
+6. WebRTC communication.
+7. Touch and input processing.
+8. Connection monitoring.
+9. Security management.
+10. Logging and diagnostics.
+
+iPad Web Application
+
+Recommended technology:
+
+- React
+- TypeScript
+- Vite
+- WebRTC
+- WebSocket
+- Responsive CSS
+
+The application must work through Safari on iPadOS.
+
+No native iPad application should be required.
+
+Requirements:
+
+- Full-screen viewing.
+- Responsive layout.
+- Touch-friendly controls.
+- Landscape and portrait support.
+- Connection status.
+- Streaming quality information.
+- Display mode selection.
+- Resolution information.
+- Reconnection support.
+
+Important Safari constraints:
+
+- Use secure WebRTC contexts.
+- Implement a trusted local HTTPS strategy.
+- Test Safari compatibility.
+- Handle iPadOS backgrounding and browser suspension.
+- Never assume desktop browser APIs are available on iPadOS.
+
+Communication Architecture
+
+Use:
+
+- WebRTC for real-time video and audio transport where applicable.
+- WebSocket for signaling and control messages.
+- Local network discovery for finding Windows Agent.
+- TLS for signaling and authentication.
+- DTLS-SRTP for WebRTC media protection.
+
+The application must work locally without requiring cloud servers or external internet access after installation and initial setup.
+
+4. ADAPTIVE QUALITY ENGINE
+
+Build an intelligent Adaptive Quality system.
+
+Do not rely only on fixed quality presets.
+
+Monitor:
+
+- Available network throughput.
+- Packet loss.
+- RTT.
+- Jitter.
+- Frame rate.
+- Encoding performance.
+- CPU utilization.
+- Rendering performance.
+- Decoder performance when measurable.
+
+Initial target profiles:
+
+Network condition| Resolution| FPS
+Weak| 480p| 24
+Medium| 720p| 30
+Good| 1080p| 30
+Excellent| 1080p| 60
+
+These are targets, not guaranteed performance levels.
+
+Requirements:
+
+- Automatically adjust bitrate.
+- Automatically adjust resolution.
+- Adapt FPS according to device capabilities.
+- Avoid unnecessary quality fluctuations.
+- Implement hysteresis to prevent rapid switching.
+- Restore quality gradually when network conditions improve.
+- Expose current quality and bitrate in the UI.
+
+Add optional manual quality settings:
+
+- Low
+- Balanced
+- High
+- Adaptive
+
+Adaptive must be the default.
+
+5. TOUCH AND INPUT SYSTEM
+
+Implement optional remote interaction.
+
+Supported operations:
+
+- Single tap.
+- Double tap.
+- Mouse movement.
+- Drag and drop.
+- Two-finger scrolling.
+- Keyboard input.
+- External keyboard support.
+- Pointer positioning.
+
+Use Windows-supported input APIs.
+
+Security requirements:
+
+- Input control must be explicitly enabled.
+- Validate all incoming commands.
+- Restrict control to paired devices.
+- Provide an immediate disable-control option.
+
+Do not implement hidden remote access or background input control.
+
+6. USER INTERFACE AND UX
+
+Create a premium Alking.ai design identity.
+
+Design principles:
+
+- Modern.
+- Minimalist.
+- Professional.
+- Fast.
+- Clean typography.
+- Responsive.
+- Dark and light themes.
+- Consistent spacing.
+- Smooth but lightweight transitions.
+
+Windows Agent UI
+
+Required sections:
+
+Dashboard
+
+- Connection status.
+- Connected iPad devices.
+- Current display mode.
+- Streaming status.
+- Network performance.
+
+Display Management
+
+- Extend Mode.
+- Mirror Mode.
+- Available monitors.
+- Resolution.
+- Orientation.
+- Display arrangement.
+
+Connection
+
+- Pair new device.
+- QR code or pairing code.
+- Connected devices.
+- Disconnect device.
+
+Performance
+
+- Current FPS.
+- Current bitrate.
+- Network latency.
+- Packet loss.
+- CPU usage.
+- Streaming quality.
+
+Settings
+
+- Startup behavior.
+- Network settings.
+- Security.
+- Performance.
+- Logs.
+- Updates.
+
+iPad Web UI
+
+Create a professional full-screen interface.
+
+Main screen:
+
+- Alking Duo branding.
+- Connection status.
+- Extend / Mirror selection.
+- Start Display button.
+- Adaptive Quality selector.
+- Resolution and FPS information.
+- Disconnect button.
+
+When streaming starts, hide unnecessary controls and maximize the display area.
+
+7. SECURITY ARCHITECTURE
+
+Security is mandatory.
+
+Implement:
+
+1. Secure device pairing.
+2. Random pairing tokens.
+3. Device authorization.
+4. Encrypted communication.
+5. TLS certificates.
+6. DTLS-SRTP media encryption.
+7. Session expiration.
+8. Device revocation.
+9. Local-only networking by default.
+10. Firewall configuration with minimum necessary permissions.
+
+Additional requirements:
+
+- No default public access.
+- No hardcoded credentials.
+- No exposed API keys.
+- No unauthorized device connections.
+- No automatic acceptance of unknown devices.
+- No unnecessary telemetry.
+
+Provide a clear privacy policy inside the application.
+
+8. PERFORMANCE OPTIMIZATION
+
+The Windows Agent should be efficient.
+
+Priorities:
+
+- Hardware acceleration.
+- Low CPU usage.
+- Low memory usage.
+- Efficient video encoding.
+- Minimal network overhead.
+- Fast connection establishment.
+- Stable streaming.
+- Efficient resource cleanup.
+
+Implement:
+
+- Proper disposal of video frames.
+- Cancellation tokens.
+- Background processing.
+- Error recovery.
+- Connection lifecycle management.
+- Resource monitoring.
+
+Avoid memory leaks and unnecessary frame copies.
+
+Do not sacrifice stability for maximum FPS.
+
+9. PROJECT STRUCTURE
+
+Use a modular structure similar to:
+
+Alking-Duo/
+
+windows-agent/
+    Core/
+    Dashboard/
+    Capture/
+    Streaming/
+    DisplayManager/
+    Network/
+    Security/
+    Input/
+    Diagnostics/
+    Installer/
+
+virtual-display-driver/
+    Driver/
+    Configuration/
+    Installation/
+    Tests/
+
+ipad-web/
+    src/
+        components/
+        pages/
+        hooks/
+        streaming/
+        connection/
+        controls/
+        settings/
+        styles/
+
+shared-protocol/
+    Messages/
+    Models/
+    Validation/
+
+tests/
+    Unit/
+    Integration/
+    Streaming/
+    Driver/
+    Security/
+    Performance/
+
+docs/
+    Architecture/
+    Installation/
+    Troubleshooting/
+    Security/
+    UserGuide/
+
+You may adjust this structure when technical analysis demonstrates a better solution.
+
+10. DEVELOPMENT PHASES
+
+Development must follow strict phase gates.
+
+Do not begin the next phase until the current phase has been implemented and tested.
+
+PHASE 0 — Repository and Technical Audit
+
+Before writing code:
+
+- Inspect the entire repository.
+- Identify existing files and dependencies.
+- Verify the available development environment.
+- Check Windows 11 compatibility.
+- Investigate IddCx requirements.
+- Investigate Safari WebRTC compatibility.
+- Identify technical risks.
+- Produce an architecture document.
+- Produce a development roadmap.
+
+Do not blindly overwrite existing work.
+
+If the repository is empty, establish the project structure.
+
+PHASE 1 — Foundation
+
+Implement:
+
+- Windows Agent foundation.
+- React iPad interface.
+- Local network discovery.
+- Device pairing.
+- Authentication.
+- WebSocket signaling.
+- Connection diagnostics.
+
+Acceptance criteria:
+
+The iPad can discover and securely connect to Windows Agent.
+
+PHASE 2 — Mirror MVP
+
+Implement:
+
+- Windows Graphics Capture.
+- Video encoding.
+- WebRTC transport.
+- Safari video playback.
+- Adaptive quality.
+- Reconnection.
+- Performance monitoring.
+
+Acceptance criteria:
+
+The iPad can display the actual Windows screen through Wi-Fi.
+
+Test:
+
+- Different Wi-Fi conditions.
+- Different resolutions.
+- Browser refresh.
+- Connection interruption.
+- Reconnection.
+- Resource cleanup.
+
+PHASE 3 — Virtual Display and Extend
+
+Implement:
+
+- IddCx driver.
+- Virtual monitor creation.
+- Display configuration.
+- Resolution management.
+- Orientation.
+- Hot-plug lifecycle.
+- Integration with Windows Agent.
+
+Acceptance criteria:
+
+The iPad appears as a genuine additional display in Windows 11.
+
+Verify that applications can be moved to it independently.
+
+Do not mark Extend complete merely because video appears on the iPad.
+
+PHASE 4 — Touch and Remote Control
+
+Implement:
+
+- Mouse input.
+- Touch events.
+- Gestures.
+- Keyboard support.
+- Input authorization.
+- Control enable/disable.
+
+Acceptance criteria:
+
+All supported input events work reliably and safely.
+
+PHASE 5 — Optimization
+
+Implement:
+
+- Adaptive streaming improvements.
+- Hardware acceleration.
+- Network adaptation.
+- Memory optimization.
+- CPU optimization.
+- Latency improvements.
+- Stability testing.
+
+Acceptance criteria:
+
+The application remains stable during extended usage and changing network conditions.
+
+PHASE 6 — Production Release
+
+Implement:
+
+- Windows installer.
+- Driver installation workflow.
+- Uninstaller.
+- Version management.
+- Error reporting.
+- Logs.
+- Documentation.
+- Release validation.
+
+Acceptance criteria:
+
+A new user can install the Windows component, pair an iPad through Safari, and use both display modes.
+
+11. TESTING REQUIREMENTS
+
+Create automated tests wherever possible.
+
+Test categories:
+
+Windows Tests
+
+- Agent startup.
+- Agent shutdown.
+- Display enumeration.
+- Display creation.
+- Display removal.
+- Capture lifecycle.
+- Encoding.
+- Driver installation.
+- Driver recovery.
+
+Web Tests
+
+- Safari compatibility.
+- Pairing.
+- WebRTC connection.
+- Video rendering.
+- Touch input.
+- Responsive interface.
+- Reconnection.
+
+Network Tests
+
+- Weak Wi-Fi.
+- High latency.
+- Packet loss.
+- Temporary disconnection.
+- Reconnection.
+- Network changes.
+
+Security Tests
+
+- Invalid pairing codes.
+- Unauthorized clients.
+- Expired sessions.
+- Invalid input messages.
+- Certificate validation.
+
+Performance Tests
+
+- CPU usage.
+- Memory usage.
+- FPS.
+- Latency.
+- Bitrate.
+- Long-running sessions.
+
+Record actual test results.
+
+Never fabricate successful test results.
+
+12. ERROR HANDLING
+
+Implement clear error messages for:
+
+- Agent unavailable.
+- iPad not discovered.
+- Pairing failure.
+- WebRTC connection failure.
+- Unsupported browser.
+- Certificate problems.
+- Virtual driver unavailable.
+- Driver installation failure.
+- Display creation failure.
+- Network interruption.
+- Encoding failure.
+
+Every important error must be logged with sufficient diagnostic context.
+
+13. ENGINEERING RULES
+
+These rules are mandatory:
+
+1. Audit before implementation.
+2. Do not rebuild existing working components unnecessarily.
+3. Do not remove functionality without justification.
+4. Do not create fake implementations.
+5. Do not use simulated video to claim Mirror works.
+6. Do not use browser-only streaming to claim Extend works.
+7. Do not bypass Windows driver security.
+8. Do not hardcode device addresses.
+9. Do not ignore Safari compatibility.
+10. Do not leave TODOs in completed critical features.
+11. Do not proceed to the next phase before passing the current acceptance criteria.
+12. Keep code modular and maintainable.
+13. Document architectural decisions.
+14. Test actual Windows and iPad hardware whenever available.
+
+If physical iPad hardware is unavailable, clearly distinguish simulated tests from real-device validation.
+
+14. FINAL DELIVERABLES
+
+The final product must include:
+
+- Alking Duo Windows Agent.
+- iPad Safari Web Application.
+- Genuine Extend functionality.
+- Functional Mirror functionality.
+- Adaptive Quality Engine.
+- Secure pairing.
+- Touch and input controls.
+- Windows installer.
+- Virtual display driver installation workflow.
+- Diagnostics and logs.
+- Automated tests.
+- User documentation.
+- Developer documentation.
+
+15. FINAL DEFINITION OF DONE
+
+The project is complete only when:
+
+[ ] Windows Agent installs and launches successfully.
+
+[ ] iPad connects through Safari using local Wi-Fi.
+
+[ ] Device pairing works securely.
+
+[ ] Mirror displays the real Windows screen.
+
+[ ] Extend creates a genuine independent Windows display.
+
+[ ] Windows recognizes the iPad display.
+
+[ ] Windows windows can be moved to the iPad.
+
+[ ] Both display modes work independently.
+
+[ ] Switching between modes works correctly.
+
+[ ] Adaptive quality responds to network conditions.
+
+[ ] Touch input works when enabled.
+
+[ ] Disconnect and reconnect work correctly.
+
+[ ] No critical memory leaks remain.
+
+[ ] Security tests pass.
+
+[ ] Documentation and installer are complete.
+
+---
+
+16. FIRST EXECUTION INSTRUCTIONS
+
+Start with PHASE 0.
+
+Do not immediately implement the entire application.
+
+First return a detailed technical audit containing:
+
+1. Proposed architecture.
+2. Technology compatibility assessment.
+3. Windows driver requirements.
+4. Safari limitations.
+5. Security architecture.
+6. Performance risks.
+7. Repository structure.
+8. Development phases.
+9. Acceptance criteria.
+10. Estimated implementation complexity.
+
+Identify any feature that cannot be implemented reliably with the proposed technologies.
+
+If a technical decision is uncertain, investigate official documentation and test a small prototype before committing to the architecture.
+
+After presenting the audit, proceed with PHASE 1 only when the technical foundation is sufficiently validated.
+
+PRODUCT VISION
+
+Alking Duo should become a professional wireless display product within the Alking.ai ecosystem.
+
+The product must prioritize real functionality, reliability, security, performance and a polished user experience.
+
+Two screens. One workspace.
+
+Built by Alking.ai.
