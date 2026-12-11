@@ -8,7 +8,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <CsWinRTEnabled>true</CsWinRTEnabled>
-    <CsWinRTWindowsMetadata>C:\PROGRA~2\WI3CF2~1\10\UNIONM~1\Facade\WINDOW~1.WIN</CsWinRTWindowsMetadata>
+    <!-- The CsWinRT generator needs Windows.winmd from the Windows 10/11 SDK (UnionMetadata\Facade).
+         The file is located through the system Program Files folder, never through a developer path,
+         and is copied into the build output folder first: the generator cannot take paths that contain spaces. -->
+    <AlkingDuoSdkMetadataSource>$(MSBuildProgramFiles32)\Windows Kits\10\UnionMetadata\Facade\Windows.winmd</AlkingDuoSdkMetadataSource>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,5 +19,14 @@
     <PackageReference Include="Vortice.DXGI" Version="3.6.2" />
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.2.0" />
   </ItemGroup>
+
+  <Target Name="StageWindowsMetadata" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(AlkingDuoSdkMetadataSource)')"
+           Text="Windows.winmd not found at '$(AlkingDuoSdkMetadataSource)'. Install the Windows 10/11 SDK." />
+    <Copy SourceFiles="$(AlkingDuoSdkMetadataSource)" DestinationFolder="$(IntermediateOutputPath)" SkipUnchangedFiles="true" />
+    <PropertyGroup>
+      <CsWinRTWindowsMetadata>$(IntermediateOutputPath)Windows.winmd</CsWinRTWindowsMetadata>
+    </PropertyGroup>
+  </Target>
 
 </Project>
