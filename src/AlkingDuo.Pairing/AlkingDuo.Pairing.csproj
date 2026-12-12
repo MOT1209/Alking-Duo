@@ -9,4 +9,11 @@
     <RootNamespace>AlkingDuo.Pairing</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- SQLite device store. Only token hashes are written to it. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <!-- Pinned: 2.1.11 and earlier have GHSA-2m69-gcr7-jv3q (high). 2.1.12 is the first fixed release. -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+  </ItemGroup>
+
 </Project>

@@ -9,7 +9,7 @@ namespace AlkingDuo.Pairing;
 /// A 6-digit code is shown on the Windows machine. The iPad sends it once and receives a device token.
 /// The code is single-use and short-lived. Failed attempts are rate-limited per client and globally.
 /// Only SHA-256 hashes of codes and tokens are stored; the plain values are returned once and never kept.
-/// State is in memory. Persistence (SQLite, protected with DPAPI) is not implemented yet.
+/// Paired devices are kept in an <see cref="IDeviceStore"/> (SQLite in production, in memory by default).
 /// </summary>
 public sealed class PairingService
 {
@@ -19,19 +19,19 @@ public sealed class PairingService
 
     private readonly PairingOptions _options;
     private readonly TimeProvider _time;
+    private readonly IDeviceStore _store;
     private readonly object _gate = new();
 
     private byte[]? _activeCodeHash;
     private DateTimeOffset _activeCodeExpiresAt;
 
     private readonly Dictionary<string, Bucket> _buckets = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Device> _devicesById = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Device> _devicesByTokenHash = new(StringComparer.Ordinal);
 
-    public PairingService(PairingOptions? options = null, TimeProvider? time = null)
+    public PairingService(PairingOptions? options = null, TimeProvider? time = null, IDeviceStore? store = null)
     {
         _options = options ?? new PairingOptions();
         _time = time ?? TimeProvider.System;
+        _store = store ?? new InMemoryDeviceStore();
     }
 
     /// <summary>Creates a new pairing code. Any previously active code is invalidated.</summary>
@@ -85,10 +85,9 @@ public sealed class PairingService
             _buckets.Remove(clientKey);
 
             string token = ToBase64Url(RandomNumberGenerator.GetBytes(TokenBytes));
-            string tokenHash = Convert.ToHexString(Sha256(token));
-            var device = new Device(Guid.NewGuid().ToString("N"), deviceName, now);
-            _devicesById[device.Id] = device;
-            _devicesByTokenHash[tokenHash] = device;
+            var device = new DeviceRecord(
+                Guid.NewGuid().ToString("N"), deviceName, now, Convert.ToHexString(Sha256(token)), false);
+            _store.Add(device);
             return PairingResult.Ok(device.Id, token);
         }
     }
@@ -97,33 +96,16 @@ public sealed class PairingService
     public DeviceInfo? Authenticate(string token)
     {
         if (string.IsNullOrEmpty(token)) return null;
-        lock (_gate)
-        {
-            if (!_devicesByTokenHash.TryGetValue(Convert.ToHexString(Sha256(token)), out Device? device)
-                || device.Revoked)
-                return null;
-            return device.ToInfo();
-        }
+        DeviceRecord? device = _store.FindByTokenHash(Convert.ToHexString(Sha256(token)));
+        return device is null || device.Revoked ? null : ToInfo(device);
     }
 
     /// <summary>Revokes a device. Its token stops working at once. Returns false if the device is unknown or already revoked.</summary>
-    public bool Revoke(string deviceId)
-    {
-        lock (_gate)
-        {
-            if (!_devicesById.TryGetValue(deviceId, out Device? device) || device.Revoked) return false;
-            device.Revoked = true;
-            return true;
-        }
-    }
+    public bool Revoke(string deviceId) => _store.MarkRevoked(deviceId);
 
-    public IReadOnlyList<DeviceInfo> ListDevices()
-    {
-        lock (_gate)
-        {
-            return _devicesById.Values.Select(d => d.ToInfo()).OrderBy(d => d.PairedAt).ToList();
-        }
-    }
+    public IReadOnlyList<DeviceInfo> ListDevices() => _store.List().Select(ToInfo).ToList();
+
+    private static DeviceInfo ToInfo(DeviceRecord d) => new(d.Id, d.Name, d.PairedAt, d.Revoked);
 
     // Records a failure in the caller's bucket and in the global bucket.
     private void RecordFailure(string clientKey, DateTimeOffset now)
@@ -168,15 +150,6 @@ public sealed class PairingService
         public DateTimeOffset LockedUntil;
     }
 
-    private sealed class Device(string id, string name, DateTimeOffset pairedAt)
-    {
-        public string Id { get; } = id;
-        public string Name { get; } = name;
-        public DateTimeOffset PairedAt { get; } = pairedAt;
-        public bool Revoked { get; set; }
-
-        public DeviceInfo ToInfo() => new(Id, Name, PairedAt, Revoked);
-    }
 }
 
 public sealed class PairingOptions
