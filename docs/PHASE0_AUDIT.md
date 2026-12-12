@@ -1,6 +1,12 @@
 # Alking Duo: Phase 0 Technical Audit
 
-Status: **Phase 0 draft. No code has been written and nothing has been tested on real hardware.**
+Status (corrected 2026-12-11):
+- **Existing code:** two C# prototypes (`prototypes/probe`, `prototypes/wgc-probe`).
+- **Builds:** both build in Release with 0 warnings.
+- **Executed:** `probe` runs and enumerates monitors and encoders. `wgc-probe` runs and fails: it does not capture any frame yet.
+- **Hardware validated:** no. Only the development PC was used. No iPad, no Safari, no Wi-Fi test has been run.
+- **Production functionality:** none exists yet.
+
 Date: 2026-12-11
 Scope source: `prompt.txt` in the parent folder (the master engineering prompt).
 
@@ -55,7 +61,23 @@ Provisional key decisions:
 3. **Extend frame path:** the IddCx driver hands frames to the agent through its swap chain. The agent then encodes them like Mirror frames, so Extend and Mirror share one encoder and one streaming path.
 4. **Local-only:** no cloud service and no TURN server; host ICE candidates on the same LAN. No telemetry.
 
-Repository layout: keep the structure from `prompt.txt` §9, with one change: **this folder should become its own Git repository** (decision D1). It must not live inside `mein-wep`, whose root is the Vercel deploy root (see `AGENTS.md`).
+Repository layout: keep the structure from `prompt.txt` §9. **Decision D1 is resolved:** Alking Duo is its own Git repository (`MOT1209/Alking-Duo`, pushed to `main` on 2026-12-11). It is not inside `mein-wep`.
+
+### Probe A results (corrected)
+
+- Encoder enumeration uses three separate `MFTEnumEx` queries. Hardware (flag `0x4`): 2 entries, both "Intel® Quick Sync Video H.264 Encoder MFT", CLSID `{4be8d3c0-0515-4a37-ad55-e4bae19af471}`. Software synchronous (`0x1`): 1 entry, "H264 Encoder MFT", CLSID `{6ca50344-051a-4ded-9779-a43305165e35}`. Software asynchronous (`0x2`): 0 entries.
+- Friendly names are read with `MFTGetInfo` by CLSID. The activate object does not carry the name attribute (`MF_E_ATTRIBUTENOTFOUND`).
+- **Not tested:** activating the hardware MFT and encoding a frame. Enumeration alone does not prove the encoder works.
+
+### WGC probe status
+
+- Builds without warnings. The machine-specific SDK path has been removed. The project now copies `Windows.winmd` from the installed SDK's `UnionMetadata\Facade` into the build folder, found via `Program Files`. Requirement: Windows 10/11 SDK installed.
+- Runtime: **fails.** `GraphicsCaptureItem` cannot be created: `IGraphicsCaptureItemInterop.CreateForMonitor` returns `S_OK` with a null pointer. Two signature variants (`in Guid`, `ref Guid`) gave the same result. Cause not yet found.
+- No frame rate, CPU, or capture result exists yet.
+
+### Architecture items not yet done
+
+- The IddCx-to-Agent communication decision record (`docs/Architecture/IDDCX_IPC_DESIGN.md`) has **not been written**. It stays open for Phase 3.
 
 ---
 
@@ -192,7 +214,7 @@ Gates from `prompt.txt` §10, unchanged:
 
 ## 12. Open decisions for the owner
 
-- **D1 — Repository:** make `Alking Duo` its own Git repository (recommended), or keep it inside `mein-wep`?
+- ~~**D1 — Repository**~~ resolved: own repository.
 - **D2 — Driver signing:** is there a Partner Center / Hardware Dev Center account? Without it, Extend is development-only.
 - **D3 — Hardware:** which iPad model and iPadOS version is the test device? Is a Windows machine with a discrete GPU available?
 - **D4 — WebRTC approach:** accept a native libwebrtc wrapper (more build complexity) or a lighter custom RTP path (more own code)?
