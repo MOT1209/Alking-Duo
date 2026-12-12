@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alking Duo — WebRTC Media Spike Receiver</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { margin-bottom: 5px; color: #38bdf8; }
+        .subtitle { color: #94a3b8; margin-bottom: 20px; font-size: 14px; }
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .stats-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #4ade80;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #0369a1; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        .log-box {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 960px;
+            height: 150px;
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Alking Duo — WebRTC Receiver</h1>
+    <div class="subtitle">Stage A Test Receiver for Windows H.264 WebRTC Stream</div>
+
+    <div class="video-container">
+        <video id="remoteVideo" autoplay playsinline controls muted></video>
+        <div class="stats-overlay" id="stats">
+            Status: Disconnected<br>
+            Resolution: -<br>
+            FPS: - | Bitrate: -<br>
+            Codec: H.264
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="btnConnect" onclick="startConnection()">Connect Stream</button>
+        <button id="btnDisconnect" onclick="stopConnection()" disabled>Disconnect</button>
+    </div>
+
+    <div class="log-box" id="log"></div>
+
+    <script>
+        let pc = null;
+        let ws = null;
+
+        function log(msg) {
+            const box = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            box.appendChild(entry);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function startConnection() {
+            document.getElementById('btnConnect').disabled = true;
+            document.getElementById('btnDisconnect').disabled = false;
+            log("Initializing WebRTC PeerConnection...");
+
+            const config = {
+                iceServers: [], // LAN-only: host candidates only
+                sdpSemantics: 'unified-plan'
+            };
+
+            pc = new RTCPeerConnection(config);
+
+            pc.ontrack = (evt) => {
+                log("Media track received: " + evt.track.kind);
+                const videoEl = document.getElementById('remoteVideo');
+                if (evt.streams && evt.streams[0]) {
+                    videoEl.srcObject = evt.streams[0];
+                } else {
+                    const stream = new MediaStream([evt.track]);
+                    videoEl.srcObject = stream;
+                }
+            };
+
+            pc.onicecandidate = (evt) => {
+                if (evt.candidate) {
+                    log("Local ICE candidate: " + evt.candidate.candidate);
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: 'candidate', candidate: evt.candidate }));
+                    }
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                log("Connection state: " + pc.connectionState);
+                document.getElementById('stats').innerHTML = 
+                    `Status: ${pc.connectionState}<br>Codec: H.264 (WebRTC)`;
+            };
+
+            // WebSocket signaling connection
+            const wsUrl = `ws://${location.hostname || 'localhost'}:5000/ws`;
+            log("Connecting signaling to " + wsUrl);
+
+            try {
+                ws = new WebSocket(wsUrl);
+
+                ws.onopen = async () => {
+                    log("Signaling connected. Creating SDP offer...");
+                    pc.addTransceiver('video', { direction: 'recvonly' });
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    ws.send(JSON.stringify({ type: 'offer', sdp: offer.sdp }));
+                };
+
+                ws.onmessage = async (evt) => {
+                    const msg = JSON.parse(evt.data);
+                    if (msg.type === 'answer') {
+                        log("SDP answer received");
+                        await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: msg.sdp }));
+                    } else if (msg.type === 'candidate') {
+                        log("Remote ICE candidate received");
+                        await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+                    }
+                };
+
+                ws.onerror = (err) => log("Signaling error: " + err);
+                ws.onclose = () => log("Signaling closed");
+
+            } catch (err) {
+                log("Error: " + err.message);
+                stopConnection();
+            }
+        }
+
+        function stopConnection() {
+            if (pc) { pc.close(); pc = null; }
+            if (ws) { ws.close(); ws = null; }
+            document.getElementById('btnConnect').disabled = false;
+            document.getElementById('btnDisconnect').disabled = true;
+            log("Stream disconnected.");
+        }
+    </script>
+</body>
+</html>

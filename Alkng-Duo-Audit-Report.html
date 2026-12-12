@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير مراجعة مشروع Alking Duo وخطة التطوير الشاملة</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        h1, h2, h3 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+        h1 { font-size: 2.2rem; border-color: var(--primary-color); }
+        h2 { font-size: 1.5rem; }
+        h3 { font-size: 1.2rem; border-bottom: none; }
+        p, li {
+            font-size: 1.05rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: right;
+        }
+        th {
+            background-color: #eff6ff;
+            color: var(--secondary-color);
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .badge-ok { background-color: #dcfce7; color: var(--success-color); }
+        .badge-warning { background-color: #fef3c7; color: var(--warning-color); }
+        .badge-danger { background-color: #fee2e2; color: var(--danger-color); }
+        .timeline {
+            border-right: 3px solid var(--primary-color);
+            padding-right: 20px;
+            margin: 20px 0;
+        }
+        .phase {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>تقرير مراجعة مشروع Alking Duo</h1>
+        <p><strong>التاريخ:</strong> ديسمبر 2026</p>
+        <p><strong>الحالة:</strong> مراجعة شاملة وخطة تطوير هندسية معتمدة</p>
+
+        <h2>1. ملخص بيئة العمل الحالية (Environment Audit)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>المكون</th>
+                    <th>الحالة الحالية</th>
+                    <th>المصدر / الملاحظة</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>نظام التشغيل</td>
+                    <td>Windows 11 Pro</td>
+                    <td><span class="badge badge-ok">تم التحقق</span></td>
+                </tr>
+                <tr>
+                    <td>.NET SDK</td>
+                    <td>10.0.404 (.NET 10)</td>
+                    <td><span class="badge badge-ok">متوفر</span></td>
+                </tr>
+                <tr>
+                    <td>Node.js / npm</td>
+                    <td>v24.19.0 / v11.17.0</td>
+                    <td><span class="badge badge-ok">متوفر</span></td>
+                </tr>
+                <tr>
+                    <td>Windows SDK / WDK</td>
+                    <td>WDK غير مثبت (iddcx.h غير متوفر)</td>
+                    <td><span class="badge badge-danger">يتطلب تثبيت WDK لتطوير التعريف</span></td>
+                </tr>
+                <tr>
+                    <td>المعالج (CPU)</td>
+                    <td>Intel Pentium Silver N5030 @ 1.10 GHz</td>
+                    <td><span class="badge badge-warning">أداء محدود - يعتمد كلياً على تسريع الهاردوير Quick Sync</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. هيكل الهندسة المقترح</h2>
+        <p>يتكون النظام من جزأين رئيسيين يعملان بتناغم تام:</p>
+        <ul>
+            <li><strong>عميل Windows (Agent):</strong> مبني بـ .NET 10، يتعامل مع الالتقاط (WGC)، الضغط (Media Foundation)، والبث (WebRTC) وإدارة الأمان والاقتران.</li>
+            <li><strong>تطبيق iPad (Web App):</strong> واجهة تفاعلية React + Vite تعمل عبر متصفح Safari، تتلقى بث الفيديو وتعيد إرسال أحداث اللمس والتحكم.</li>
+        </ul>
+
+        <h2>3. تقييم المخاطر الفنية (Performance Risks & Mitigations)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>معرّف المخاطر</th>
+                    <th>المشكلة</th>
+                    <th>المستوى</th>
+                    <th>خطة المعالجة</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>R1</td>
+                    <td>التوقيع الرقمي لتعريف IddCx</td>
+                    <td><span class="badge badge-danger">عالي</span></td>
+                    <td>التركيز على ميزة العكس (Mirror) أولاً قبل وضع الشاشة الممتدة (Extend).</td>
+                </tr>
+                <tr>
+                    <td>R3</td>
+                    <td>عدم وجود حزمة WebRTC رسمية موحدة لـ .NET</td>
+                    <td><span class="badge badge-danger">عالي</span></td>
+                    <td>عمل نموذج أولي (Prototype) لاختيار أفضل مكتبة غلاف أصلية (Native wrapper).</td>
+                </tr>
+                <tr>
+                    <td>R4</td>
+                    <td>ضعف المعالج الحالي (N5030)</td>
+                    <td><span class="badge badge-danger">عالي</span></td>
+                    <td>الاعتماد الإجباري على تسريع الهاردوير عبر Intel Quick Sync MFT.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>4. خطة التطوير والمراحل الزمنية (Development Roadmap)</h2>
+        <div class="timeline">
+            <div class="phase">
+                <h3>المرحلة 1: التأسيس والأمان</h3>
+                <p>إعداد هيكل تطبيق Windows، نظام الاقتران الآمن برمز لمرة واحدة (OTP)، وخادم WebSocket المشفر محلياً.</p>
+            </div>
+            <div class="phase">
+                <h3>المرحلة 2: نظام انعكاس الشاشة (Mirror MVP)</h3>
+                <p>تفعيل التقاط الشاشة عبر Windows Graphics Capture، الضغط بـ H.264، والبث عبر WebRTC إلى متصفح Safari على الـ iPad.</p>
+            </div>
+            <div class="phase">
+                <h3>المرحلة 3: وضع الشاشة الممتدة (IddCx Extend)</h3>
+                <p>بناء واختبار تعريف الشاشة الافتراضية ودمج دورة حياة الإطارات مع العميل.</p>
+            </div>
+            <div class="phase">
+                <h3>المرحلة 4: اللمس وإدخال البيانات</h3>
+                <p>دعم الإيماءات واللمس المتعدد وإرسال الأحداث عبر واجهة تحكم آمنة.</p>
+            </div>
+            <div class="phase">
+                <h3>المرحلة 5 و 6: التحسين، الاستقرار، وحزم التثبيت</h3>
+                <p>إجراء اختبارات الأداء، ضبط خوارزميات جودة البث التكيفية، وتجهيز برنامج التثبيت النهائي.</p>
+            </div>
+        </div>
+
+        <footer>
+            تم إعداد هذا التقرير تلقائياً بواسطة نظام الملكية الذكية لـ Alking Duo.
+        </footer>
+    </div>
+</body>
+</html>
