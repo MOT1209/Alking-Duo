@@ -1,13 +1,15 @@
 namespace AlkingDuo.Pairing;
 
 /// <summary>
-/// A paired device. Only the SHA-256 hash of its token is stored, never the token itself.
+/// A paired device. Only the SHA-256 hash of its token is stored, never the token itself. Times are UTC.
 /// </summary>
-public sealed record DeviceRecord(string Id, string Name, DateTimeOffset PairedAt, string TokenHash, bool Revoked);
+public sealed record DeviceRecord(
+    string Id, string Name, DateTimeOffset PairedAt, DateTimeOffset ExpiresAt, string TokenHash, bool Revoked);
 
 /// <summary>Storage for paired devices. Implementations must be safe to call from multiple threads.</summary>
 public interface IDeviceStore
 {
+    /// <summary>Persists a device. Throws if it could not be saved; nothing is saved in that case.</summary>
     void Add(DeviceRecord device);
     DeviceRecord? FindById(string id);
     DeviceRecord? FindByTokenHash(string tokenHash);
@@ -29,6 +31,9 @@ public sealed class InMemoryDeviceStore : IDeviceStore
     {
         lock (_gate)
         {
+            // Same uniqueness rules as the SQLite schema (primary key on id, unique token hash).
+            if (_byId.ContainsKey(device.Id) || _idByTokenHash.ContainsKey(device.TokenHash))
+                throw new InvalidOperationException("Duplicate device id or token hash.");
             _byId[device.Id] = device;
             _idByTokenHash[device.TokenHash] = device.Id;
         }

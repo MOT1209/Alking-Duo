@@ -1,3 +1,4 @@
+﻿using System.Net;
 using AlkingDuo.Pairing;
 using Xunit;
 
@@ -5,7 +6,7 @@ namespace AlkingDuo.Pairing.Tests;
 
 public class PairingServiceTests
 {
-    private const string Client = "192.0.2.10";
+    private static readonly IPAddress Client = IPAddress.Parse("192.0.2.10");
 
     // Manually advanced clock so expiry and lockout can be tested without waiting.
     private sealed class ManualClock : TimeProvider
@@ -138,7 +139,7 @@ public class PairingServiceTests
         for (int i = 0; i < 5; i++)
             service.TryPair(Client, "999999" == code ? "000000" : "999999", "attacker");
 
-        PairingResult other = service.TryPair("192.0.2.99", code, "iPad");
+        PairingResult other = service.TryPair(IPAddress.Parse("192.0.2.99"), code, "iPad");
 
         Assert.True(other.Success);
     }
@@ -151,9 +152,9 @@ public class PairingServiceTests
         // Four clients, four failures each: no single client reaches 5, but the global limit of 20 is hit.
         for (int c = 0; c < 5; c++)
             for (int i = 0; i < 4; i++)
-                service.TryPair($"198.51.100.{c}", "999999" == code ? "000000" : "999999", "attacker");
+                service.TryPair(IPAddress.Parse($"198.51.100.{c}"), "999999" == code ? "000000" : "999999", "attacker");
 
-        PairingResult result = service.TryPair("203.0.113.7", code, "iPad");
+        PairingResult result = service.TryPair(IPAddress.Parse("203.0.113.7"), code, "iPad");
 
         Assert.False(result.Success);
         Assert.Equal(PairingFailure.RateLimited, result.Failure);
@@ -215,7 +216,7 @@ public class PairingServiceTests
     {
         var (service, _) = Create();
         PairingResult a = service.TryPair(Client, service.CreatePairingCode(), "iPad A");
-        PairingResult b = service.TryPair("192.0.2.11", service.CreatePairingCode(), "iPad B");
+        PairingResult b = service.TryPair(IPAddress.Parse("192.0.2.11"), service.CreatePairingCode(), "iPad B");
 
         Assert.NotEqual(a.DeviceToken, b.DeviceToken);
         Assert.NotEqual(a.DeviceId, b.DeviceId);
