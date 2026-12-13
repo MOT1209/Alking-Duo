@@ -16,16 +16,14 @@ using WinRT;
 
 namespace AlkingDuo.WgcProbe;
 
-// .NET does not marshal IInspectable-based ComImport interfaces, so this is declared as
-// IUnknown with the three IInspectable methods spelled out first (vtable order matters).
+// windows.graphics.capture.interop.h declares IGraphicsCaptureItemInterop : IUnknown (not IInspectable).
+// R-03: the earlier declaration added the three IInspectable methods, so CreateForMonitor was called
+// through the wrong vtable slot and returned S_OK with a null item.
 [ComImport]
 [Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356")]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 internal interface IGraphicsCaptureItemInterop
 {
-    void GetIids(out uint iidCount, out IntPtr iids);
-    void GetRuntimeClassName(out IntPtr className);
-    void GetTrustLevel(out int trustLevel);
     [PreserveSig] int CreateForWindow(IntPtr window, ref Guid iid, out IntPtr result);
     [PreserveSig] int CreateForMonitor(IntPtr monitor, ref Guid iid, out IntPtr result);
 }
